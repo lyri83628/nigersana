@@ -65,6 +65,7 @@ if uploaded_file is not None:
             high = np.array([130, 255, 255])
             mask = cv2.inRange(hsv, low, high)
 
+        
         gray = cv2.cvtColor(img_array, cv2.COLOR_RGB2GRAY)
         gray_rgb = cv2.cvtColor(gray, cv2.COLOR_GRAY2RGB)
 
@@ -73,10 +74,3 @@ if uploaded_file is not None:
 
     st.divider()
     st.image(img_array, caption="ну вот че получилось", use_container_width=True)
-
-        mask_3d = np.stack([mask, mask, mask], axis=-1) > 0
-        img_array = np.where(mask_3d, img_array, gray_rgb)
-
-    st.divider()
-    st.image(img_array, caption="ну вот че получилось", use_container_width=True)
-
