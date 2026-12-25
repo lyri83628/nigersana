@@ -73,3 +73,10 @@ if uploaded_file is not None:
 
     st.divider()
     st.image(img_array, caption="ну вот че получилось", use_container_width=True)
+
+        mask_3d = np.stack([mask, mask, mask], axis=-1) > 0
+        img_array = np.where(mask_3d, img_array, gray_rgb)
+
+    st.divider()
+    st.image(img_array, caption="ну вот че получилось", use_container_width=True)
+
