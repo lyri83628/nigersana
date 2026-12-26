@@ -81,7 +81,7 @@ if uploaded_file is not None:
     st.subheader("результат")
     st.image(result_img, use_container_width=True)
 else:
-  st.info("пожалуйста, загрузите изображение в боковой панели.")
+    st.info("пожалуйста, загрузите изображение в боковой панели.")
 
 
     st.divider()
