@@ -1,75 +1,76 @@
+import cv2
 import numpy as np
-from PIL import Image
 import streamlit as st
 
-st.set_page_config(page_title="фоторедактор", layout="wide")
-st.title("фоторедактор на streamlit")
+st.title("шо то с фото")
 
-uploaded_file = st.sidebar.file_uploader(
-    "загрузите изображение", type=["jpg", "jpeg", "png"]
+uploaded_file = st.file_uploader(
+    "загрузи фото", type=["jpg", "jpeg", "png"]
 )
 
 if uploaded_file is not None:
-    image = Image.open(uploaded_file).convert("RGB")
-    img_array = np.array(image)
+    file_bytes = np.asarray(bytearray(uploaded_file.read()), dtype=np.uint8)
+    img = cv2.imdecode(file_bytes, 1)
+    img_rgb = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
 
     filter_option = st.sidebar.selectbox(
-        "выберите фильтр",
+        "тип фильтр",
         [
-            "оригинал",
-            "отражение",
-            "настройка яркости",
-            "настройка контраста",
-            "цветовой всплеск",
+            "орих",
+            "инверсия",
+            "скок хочешь яркости",
+            "контраст",
+            "сплеск",
         ],
     )
 
-    result_img = img_array.copy()
+    result_img = img_rgb.copy()
 
-    if filter_option == "отражение":
-        result_img = np.fliplr(img_array)
+    if filter_option == "инверсия":
+        result_img = cv2.flip(img_rgb, 1)
 
-    elif filter_option == "настройка яркости":
-        brightness_val = st.sidebar.slider("уровень яркости", -100, 100, 0)
-        result_img = np.clip(
-            img_array.astype(np.int16) + brightness_val, 0, 255
-        ).astype(np.uint8)
+    elif filter_option == "скок хочешь яркости":
+        brightness_val = st.sidebar.slider(
+            "Рівень яскравості", -100, 100, 0
+        )
+        result_img = cv2.convertScaleAbs(
+            img_rgb, alpha=1.0, beta=brightness_val
+        )
 
-    elif filter_option == "настройка контраста":
+    elif filter_option == "контраст":
         contrast_val = st.sidebar.slider(
-            "уровень контраста", 0.5, 3.0, 1.0, step=0.1
+            "Рівень контрасту", 0.5, 3.0, 1.0, step=0.1
         )
-        result_img = np.clip(
-            img_array.astype(np.float32) * contrast_val, 0, 255
-        ).astype(np.uint8)
+        result_img = cv2.convertScaleAbs(img_rgb, alpha=contrast_val, beta=0)
 
-    elif filter_option == "цветовой всплеск":
+    elif filter_option == "сплеск":
         color_choice = st.sidebar.selectbox(
-            "выберите цвет для выделения", ["красный", "зеленый", "синий"]
+            "вибери цвет", ["красный", "зелений"]
         )
 
-        hsv_img = np.array(image.convert("HSV"))
-        h = hsv_img[:, :, 0]
-        s = hsv_img[:, :, 1]
-        v = hsv_img[:, :, 2]
-        sv_mask = (s >= 50) & (v >= 50)
+        hsv_img = cv2.cvtColor(img_rgb, cv2.COLOR_RGB2HSV)
 
-        if color_choice == "красный":
-            mask = ((h <= 14) | (h >= 240)) & sv_mask
-        elif color_choice == "зеленый":
-            mask = (h >= 50) & (h <= 120) & sv_mask
-        elif color_choice == "синий":
-            mask = (h >= 135) & (h <= 191) & sv_mask
+        if color_choice == "красный ":
+            low_red1 = np.array([0, 50, 50])
+            high_red1 = np.array([10, 255, 255])
+            low_red2 = np.array([170, 50, 50])
+            high_red2 = np.array([180, 255, 255])
 
-        gray_3ch = np.array(image.convert("L").convert("RGB"))
-        result_img = np.where(mask[:, :, None], img_array, gray_3ch)
+            mask1 = cv2.inRange(hsv_img, low_red1, high_red1)
+            mask2 = cv2.inRange(hsv_img, low_red2, high_red2)
+            mask = mask1 + mask2
+        else:
+            low_green = np.array([35, 50, 50])
+            high_green = np.array([85, 255, 255])
+            mask = cv2.inRange(hsv_img, low_green, high_green)
 
-    col1, col2 = st.columns(2)
-    with col1:
-        st.subheader("оригинал")
-        st.image(img_array, use_container_width=True)
-    with col2:
-        st.subheader("результат")
-        st.image(result_img, use_container_width=True)
-else:
-    st.info("пожалуйста, загрузите изображение в боковой панели.")
+        gray_img = cv2.cvtColor(img_rgb, cv2.COLOR_RGB2GRAY)
+        gray_rgb = cv2.cvtColor(gray_img, cv2.COLOR_GRAY2RGB)
+
+        result_img = np.where(mask[:, :, None] == 255, img_rgb, gray_rgb)
+
+    st.image(
+        result_img,
+        caption=f"результат: {filter_option}",
+        use_container_width=True,
+    )
