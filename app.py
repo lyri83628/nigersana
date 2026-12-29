@@ -31,7 +31,7 @@ if uploaded_file is not None:
 
     elif filter_option == "скок хочешь яркости":
         brightness_val = st.sidebar.slider(
-            "Рівень яскравості", -100, 100, 0
+            "уровень яркости", -100, 100, 0
         )
         result_img = cv2.convertScaleAbs(
             img_rgb, alpha=1.0, beta=brightness_val
@@ -39,7 +39,7 @@ if uploaded_file is not None:
 
     elif filter_option == "контраст":
         contrast_val = st.sidebar.slider(
-            "Рівень контрасту", 0.5, 3.0, 1.0, step=0.1
+            "уровень контраста", 0.5, 3.0, 1.0, step=0.1
         )
         result_img = cv2.convertScaleAbs(img_rgb, alpha=contrast_val, beta=0)
 
