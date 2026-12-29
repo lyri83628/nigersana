@@ -45,12 +45,12 @@ if uploaded_file is not None:
 
     elif filter_option == "сплеск":
         color_choice = st.sidebar.selectbox(
-            "вибери цвет", ["красный", "зелений"]
+            "вибери цвет", ["нига", "зелений"]
         )
 
         hsv_img = cv2.cvtColor(img_rgb, cv2.COLOR_RGB2HSV)
 
-        if color_choice == "красный ":
+        if color_choice == "нига":
             low_red1 = np.array([0, 50, 50])
             high_red1 = np.array([10, 255, 255])
             low_red2 = np.array([170, 50, 50])
